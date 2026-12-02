@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import Icono from '@/components/Icono.vue'
+import CampoMonto from '@/components/CampoMonto.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useFinances, type BankAccount } from '@/composables/useFinances'
 import { useApp } from '@/composables/useApp'
@@ -216,7 +217,7 @@ const textoVence = (c: BankAccount) => {
         <span>Se propone al transferir entre bancos distintos y la puedes quitar en cada transferencia.</span>
       </span>
       <form v-if="editandoComision" class="fila" style="align-items: flex-end" @submit.prevent="guardarLaComision">
-        <label class="campo">Monto ($)<input v-model.number="comisionTexto" type="number" step="0.01" min="0" max="50" inputmode="decimal" /></label>
+        <label class="campo">Monto ($)<CampoMonto v-model="comisionTexto" /></label>
         <button class="btn primario" type="submit" style="flex: 0 0 auto">Guardar</button>
       </form>
       <button v-else class="btn" @click="abrirComision">${{ dinero(comision) }} · cambiar</button>
@@ -226,7 +227,7 @@ const textoVence = (c: BankAccount) => {
         <span>Netflix, Spotify, Apple… El banco lo cobra aparte; se agrega solo al marcar "Servicio digital / del exterior".</span>
       </span>
       <form v-if="editandoIva" class="fila" style="align-items: flex-end" @submit.prevent="guardarElIva">
-        <label class="campo">Porcentaje (%)<input v-model.number="ivaTexto" type="number" step="0.01" min="0" max="50" inputmode="decimal" /></label>
+        <label class="campo">Porcentaje (%)<CampoMonto v-model="ivaTexto" /></label>
         <button class="btn primario" type="submit" style="flex: 0 0 auto">Guardar</button>
       </form>
       <button v-else class="btn" @click="abrirIva">{{ ivaDigital.toLocaleString('es-EC') }}% · cambiar</button>
@@ -281,14 +282,14 @@ const textoVence = (c: BankAccount) => {
 
         <label class="campo">
           {{ esCredito ? '¿Cuánto debes hoy? ($)' : form.id ? 'Saldo actual ($)' : 'Saldo de hoy ($)' }}
-          <input v-model.number="form.monto" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" />
+          <CampoMonto v-model="form.monto" placeholder="0,00" />
           <span v-if="form.id" class="muted" style="font-weight: 500">Cámbialo para cuadrar con tu banco (por ejemplo cuando te acreditan intereses).</span>
         </label>
 
         <div v-if="conTasa" class="fila">
           <label class="campo">
             Tasa anual % (si tiene)
-            <input v-model.number="form.tasa" type="number" step="0.01" min="0" max="100" inputmode="decimal" placeholder="Vacío si no paga intereses" />
+            <CampoMonto v-model="form.tasa" placeholder="Vacío si no paga intereses" />
           </label>
           <label v-if="form.subtipo === 'inversion'" class="campo">
             Vence el
@@ -299,7 +300,7 @@ const textoVence = (c: BankAccount) => {
         <template v-if="form.subtipo === 'meta'">
           <p class="subtitulo" style="margin: 0">Tu meta (opcional)</p>
           <div class="fila">
-            <label class="campo">Quiero llegar a ($)<input v-model.number="form.metaMonto" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Ej: 1.200" /></label>
+            <label class="campo">Quiero llegar a ($)<CampoMonto v-model="form.metaMonto" placeholder="Ej: 1200" /></label>
             <label class="campo">Para el<input v-model="form.metaFecha" type="date" :min="hoy()" /></label>
           </div>
         </template>
