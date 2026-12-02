@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Icono from '@/components/Icono.vue'
+import CampoMonto from '@/components/CampoMonto.vue'
 import SelectorPareja from '@/components/SelectorPareja.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useFinances, type Budget } from '@/composables/useFinances'
@@ -251,8 +252,8 @@ const borrar = async () => {
         <template v-if="compartido && parejaId">
           <p class="subtitulo" style="margin: 0">¿Cuánto pone cada uno {{ form.periodo === 'anual' ? 'al año' : 'al mes' }}?</p>
           <div class="fila">
-            <label class="campo">Tu parte ($)<input v-model.number="form.miParte" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
-            <label class="campo">Parte de {{ nombreDe(parejaId) }} ($)<input v-model.number="form.suParte" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
+            <label class="campo">Tu parte ($)<CampoMonto v-model="form.miParte" placeholder="0,00" /></label>
+            <label class="campo">Parte de {{ nombreDe(parejaId) }} ($)<CampoMonto v-model="form.suParte" placeholder="0,00" /></label>
           </div>
           <div class="bloque" style="background: var(--lila)">
             Presupuesto compartido: <span class="cifra">${{ dinero(totalForm) }}</span> <span class="muted" style="color: var(--tinta)">{{ equivalente }}</span>
@@ -260,7 +261,7 @@ const borrar = async () => {
         </template>
         <label v-else class="campo">
           Monto {{ form.periodo === 'anual' ? 'para todo el año' : 'por mes' }} ($)
-          <input v-model.number="form.monto" type="number" step="0.01" min="1" inputmode="decimal" placeholder="0,00" />
+          <CampoMonto v-model="form.monto" placeholder="0,00" />
           <span class="muted" style="font-weight: 500">{{ equivalente }}</span>
         </label>
 

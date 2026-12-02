@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import Icono from './Icono.vue'
+import CampoMonto from './CampoMonto.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useFinances, type Expense } from '@/composables/useFinances'
 import { useApp } from '@/composables/useApp'
@@ -247,7 +248,7 @@ const borrar = async () => {
         </div>
         <label class="campo monto">
           {{ deudaDestino > 0 ? 'Monto a pagar' : 'Monto' }}
-          <input v-model.number="monto" type="number" step="0.01" min="0.01" placeholder="$0,00" inputmode="decimal" />
+          <CampoMonto v-model="monto" placeholder="$0,00" />
         </label>
         <div v-if="deudaDestino > 0" class="chips" style="margin-top: -6px">
           <button type="button" class="chip" :class="{ on: monto === deudaDestino }" @click="monto = deudaDestino">Pagar todo (${{ dinero(deudaDestino) }})</button>
@@ -323,7 +324,7 @@ const borrar = async () => {
           </label>
           <label v-if="cobrarComision" class="campo">
             Monto de la comisión ($)
-            <input v-model.number="montoComision" type="number" step="0.01" min="0" inputmode="decimal" />
+            <CampoMonto v-model="montoComision" />
           </label>
         </div>
       </template>

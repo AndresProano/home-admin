@@ -13,16 +13,29 @@ begin
     return coalesce(new, old);
   end if;
 
-  if tg_op in ('UPDATE', 'DELETE') and old.account_id is not null then
-    update bank_accounts
-    set balance = balance - (case when old.type = 'income' then old.amount else -old.amount end)
-    where id = old.account_id and owner_id = old.owner_id;
+  -- (igual que migration-cuentas.sql: también maneja transferencias)
+  if tg_op in ('UPDATE', 'DELETE') then
+    if old.account_id is not null then
+      update bank_accounts
+      set balance = balance - (case when old.type = 'income' then old.amount else -old.amount end)
+      where id = old.account_id and owner_id = old.owner_id;
+    end if;
+    if old.type = 'transfer' and old.to_account_id is not null then
+      update bank_accounts set balance = balance - old.amount
+      where id = old.to_account_id and owner_id = old.owner_id;
+    end if;
   end if;
 
-  if tg_op in ('INSERT', 'UPDATE') and new.account_id is not null then
-    update bank_accounts
-    set balance = balance + (case when new.type = 'income' then new.amount else -new.amount end)
-    where id = new.account_id and owner_id = new.owner_id;
+  if tg_op in ('INSERT', 'UPDATE') then
+    if new.account_id is not null then
+      update bank_accounts
+      set balance = balance + (case when new.type = 'income' then new.amount else -new.amount end)
+      where id = new.account_id and owner_id = new.owner_id;
+    end if;
+    if new.type = 'transfer' and new.to_account_id is not null then
+      update bank_accounts set balance = balance + new.amount
+      where id = new.to_account_id and owner_id = new.owner_id;
+    end if;
   end if;
 
   return coalesce(new, old);
